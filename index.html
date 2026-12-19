@@ -62,6 +62,16 @@ main{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 0;max-width:1400px;margin
 
 .series h2{font-size:clamp(26px,4vw,44px);font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
 .series .yr{color:var(--dim);margin:0 0 18px}
+.series .yr:empty{display:none}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:24px}
+.vid{margin:0}
+.vid .frame{position:relative;aspect-ratio:16/9;border:1px solid var(--line);background:var(--panel)}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid figcaption{padding-top:8px}
+.vid .vt{margin:0;font-size:16px;font-weight:500}
+.vid .vy{color:var(--dim);font-weight:400;margin-left:6px}
+.vid .vc{margin:2px 0 0;font-size:13px;color:var(--dim)}
+.vid .idx{color:var(--accent)}
 .series .with{color:var(--accent);font-style:italic}
 .series .note{max-width:64ch;margin:0 0 22px}
 .series .note p{margin:0 0 1em}
@@ -163,7 +173,16 @@ const SERIES = [{"id": "traveling-series", "title": "Traveling Series", "year": 
 const SPIRAL = {id:"spiral", title:"Spiral", year:"2023", link:"https://maryamdiallo.my.canva.site/canvas-student-pdf",
   note:["The notion of #BlackGirlMagic has fascinated me for a long time, especially because I had a hard time understanding what magic was to me. After reading Children of Blood and Bone by Tomi Adeyemi, I can say that it signifies the strength and perseverance of Black women and the distinctive features that define us.",
         "I am particularly captivated by the importance of Black hair, which is unlike any other hair in the world. It reflects our identity, culture and history, and it holds a particular place in our hearts and thoughts."], photos:[]};
-const ALL = [SPIRAL, ...SERIES];
+/* ===== VISUALS: paste your YouTube links between the quotes, one per line ===== */
+const VISUAL_LINKS = [
+  {link:"https://youtu.be/4OWM9i_vi7E", title:"I used to want the kind of love...", year:"2024", credit:"Written by Amira Marga. Produced and filmed by Abba Diallo."},
+  {link:"https://youtu.be/YT3VlNkCGTs", title:"The luxuries of life", year:"2024", credit:"Written, produced and filmed by Abba Diallo."},
+];
+/* ============================================================================ */
+const ytId = u => { const m=String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})/); return m?m[1]:null; };
+const VISUALS = {id:"visuals", title:"Visuals", year:"", photos:[], videos:VISUAL_LINKS.map(v=>typeof v==="string"?{link:v}:v).map(v=>({...v,id:ytId(v.link)})).filter(v=>v.id)};
+const count = s => s.videos ? s.videos.length+(s.videos.length===1?" video":" videos") : s.photos.length ? s.photos.length+" photos" : "project";
+const ALL = [SPIRAL, ...SERIES, ...(VISUALS.videos.length?[VISUALS]:[])];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let cwd = null, lbList = [], lbI = 0;
@@ -171,14 +190,21 @@ let cwd = null, lbList = [], lbI = 0;
 /* listing + sections */
 ALL.forEach(s=>{
   const b=document.createElement("button"); b.type="button";
-  b.innerHTML=`<span class="d">${s.id}/</span><span class="m">${esc(s.year)}  ${s.photos.length?s.photos.length+" photos":"project"}</span>`;
+  b.innerHTML=`<span class="d">${s.id}/</span><span class="m">${esc(s.year)}  ${count(s)}</span>`;
   b.onclick=()=>cd(s.id);
   $("ls").appendChild(b);
 
   const sec=document.createElement("section"); sec.className="block series"; sec.id=s.id;
   sec.innerHTML=`<h2>${esc(s.title)}</h2>
-    <p class="yr">${esc(s.year)}${s.note&&typeof s.note==="string"?` <span class="with">with ${esc(s.note)}</span>`:""}</p>`;
+    <p class="yr">${esc(s.year||"")}${s.note&&typeof s.note==="string"?` <span class="with">with ${esc(s.note)}</span>`:""}</p>`;
   if(Array.isArray(s.note)){ const n=document.createElement("div"); n.className="note"; n.innerHTML=s.note.map(p=>`<p>${esc(p)}</p>`).join("")+(s.link?`<a class="openlink" href="${s.link}" target="_blank" rel="noopener">Open the project</a>`:""); sec.appendChild(n); }
+  if(s.videos){
+    const vbox=document.createElement("div"); vbox.className="videos";
+    s.videos.forEach((v,i)=>{ const f=document.createElement("figure"); f.className="vid"; const name=v.title||`video ${i+1}`;
+      f.innerHTML=`<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" title="${esc(name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption><p class="vt"><span class="idx">[${i+1}]</span> ${esc(name)}${v.year?` <span class="vy">${esc(v.year)}</span>`:""}</p>${v.credit?`<p class="vc">${esc(v.credit)}</p>`:""}</figcaption>`;
+      vbox.appendChild(f); });
+    sec.appendChild(vbox);
+  }
   if(s.photos.length){
     const g=document.createElement("div"); g.className="gallery";
     s.photos.forEach((p,i)=>{
@@ -220,15 +246,17 @@ const C = {
   help:{d:"list commands",f(){ out(Object.entries(C).map(([k,c])=>"  "+(k+(c.u?" "+c.u:"")).padEnd(18)+c.d).join("\n")+"\n\n  ↑/↓ history, tab completes, esc closes a photo"); }},
   ls:{d:"list the work, or the photos where you are",f(a){
     const s = a ? findS(a) : (cwd && findS(cwd));
+    if(s && s.videos){ out(s.videos.map((v,i)=>`[${i+1}] ${esc(v.title||"video "+(i+1))}${v.year?"  "+esc(v.year):""}`).join("\n")+`\n\n${L("open 1")} to watch on youtube`); return; }
     if(s && s.photos.length){ out(s.photos.map((p,i)=>`[${i+1}] ${p.caption||p.src.split("/").pop()}`).join("\n")+`\n\n${L("open 1")} to view`); return; }
-    out(ALL.map(s=>L("cd "+s.id, s.id+"/").padEnd(0)+"  "+esc(s.year)+"  "+(s.photos.length?s.photos.length+" photos":"project")).join("\n")); }},
+    out(ALL.map(s=>L("cd "+s.id, s.id+"/")+"  "+esc(s.year||"")+"  "+count(s)).join("\n")); }},
   cd:{u:"<series>",d:"go to a series (cd .. for the top)",f(a){
     if(!a||a===".."||a==="~"){ lockUntil=Date.now()+1500; cwd=null; setPath(null); scrollTo(0,0); return; }
     const s=cd(a); if(!s){ out(`cd: no such series: ${esc(a)}. try ${L("ls")}`,"err"); return; }
-    out(`~/work/${s.id}: ${esc(s.title)}, ${esc(s.year)}`+(s.photos.length?`. ${L("ls")} to list, ${L("open 1")} to view`:"")); }},
+    out(`~/work/${s.id}: ${esc(s.title)}${s.year?", "+esc(s.year):""}`+(s.photos.length||s.videos?`. ${L("ls")} to list, ${L("open 1")} to view`:"")); }},
   open:{u:"<n>",d:"view photo n in the current series",f(a){
     const s=cwd&&findS(cwd);
     if(!s){ out(`open: cd into a series first, like ${L("cd the-rapture")}`,"err"); return; }
+    if(s.videos){ const n=parseInt(a,10); if(!n||n<1||n>s.videos.length){ out(`open: pick a number from 1 to ${s.videos.length}`,"err"); return; } window.open("https://youtu.be/"+s.videos[n-1].id,"_blank","noopener"); out("opening on youtube in a new tab"); return; }
     if(s.link && !s.photos.length){ window.open(s.link,"_blank","noopener"); out("opening Spiral in a new tab"); return; }
     const n=parseInt(a,10); if(!n||n<1||n>s.photos.length){ out(`open: pick a number from 1 to ${s.photos.length}`,"err"); return; }
     openLb(s,n-1); }},
