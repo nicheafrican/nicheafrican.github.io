@@ -34,6 +34,7 @@ img{display:block;max-width:100%;height:auto}
 main{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 0;max-width:1400px;margin:0 auto}
 .block{margin:0 0 clamp(48px,7vw,88px)}
 .cmd{margin:0 0 10px;color:var(--dim)}
+.label{font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
 .ps{color:var(--accent);user-select:none}
 
 .name{font-size:clamp(46px,11vw,148px);line-height:.95;font-weight:600;letter-spacing:-.035em;margin:6px 0 14px;text-transform:lowercase}
@@ -101,14 +102,13 @@ dialog.lightbox::backdrop{background:var(--bg)}
 </div>
 <main>
   <section class="block" aria-label="Introduction">
-    <p class="cmd"><span class="ps">$</span> whoami</p>
     <h1 class="name" id="name">Abba Diallo</h1>
     <p class="tagline">cultural strategist, visual storyteller and photographer</p>
     <p class="origin">from burkina faso and mali, by way of india and eswatini, now in the united states</p>
   </section>
 
   <section class="block" id="about">
-    <p class="cmd"><span class="ps">$</span> cat about.txt</p>
+    <h2 class="label">About</h2>
     <div class="about">
       <img src="images/portrait.jpg" alt="Abba Diallo in a red top, lit by window light" width="908" height="1210">
       <div>
@@ -121,14 +121,14 @@ dialog.lightbox::backdrop{background:var(--bg)}
   </section>
 
   <section class="block" id="work">
-    <p class="cmd"><span class="ps">$</span> ls ~/work</p>
+    <h2 class="label">Work</h2>
     <div class="ls" id="ls"></div>
   </section>
 
   <div id="seriesWrap"></div>
 
   <section class="block" id="contact">
-    <p class="cmd"><span class="ps">$</span> mail</p>
+    <h2 class="label">Contact</h2>
     <div class="contact">
       <img src="images/portrait-contact.jpg" alt="Abba Diallo smiling, wearing gold ankh earrings" width="1200" height="798">
       <div>
@@ -171,8 +171,7 @@ ALL.forEach(s=>{
   $("ls").appendChild(b);
 
   const sec=document.createElement("section"); sec.className="block series"; sec.id=s.id;
-  sec.innerHTML=`<p class="cmd"><span class="ps">$</span> cd ~/work/${s.id}</p>
-    <h2>${esc(s.title)}</h2>
+  sec.innerHTML=`<h2>${esc(s.title)}</h2>
     <p class="yr">${esc(s.year)}${s.note&&typeof s.note==="string"?` <span class="with">with ${esc(s.note)}</span>`:""}</p>`;
   if(Array.isArray(s.note)){ const n=document.createElement("div"); n.className="note"; n.innerHTML=s.note.map(p=>`<p>${esc(p)}</p>`).join("")+(s.link?`<a class="openlink" href="${s.link}" target="_blank" rel="noopener">Open the project</a>`:""); sec.appendChild(n); }
   if(s.photos.length){
