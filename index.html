@@ -16,11 +16,11 @@
 <style>
 :root{
   --bg:#F1EFDC; --panel:#E7E4CC; --fg:#23302F; --dim:#5F6A66; --line:#CFCBB0;
-  --accent:#C2380D; --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --accent:#C2380D; --ink:#000; --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#161B1A; --panel:#1F2523; --fg:#EDEBD6; --dim:#9AA39C; --line:#323A37; --accent:#F2683F; color-scheme: dark; }
+  :root{ --bg:#161B1A; --panel:#1F2523; --fg:#EDEBD6; --dim:#9AA39C; --line:#323A37; --accent:#F2683F; --ink:#EDEBD6; color-scheme: dark; }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:56px}
@@ -54,11 +54,15 @@ main{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 0;max-width:1400px;margin
 .about p{margin:0 0 1em}
 .about .hooks{color:var(--accent)}
 
-.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 32px}
-.ls button{display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;border-bottom:1px dotted var(--line);padding:6px 0;cursor:pointer}
-.ls button:hover .d{background:var(--fg);color:var(--bg)}
-.ls .d{padding:0 4px;margin-left:-4px}
-.ls .m{color:var(--dim);white-space:nowrap}
+.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.ls button{aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;background:transparent;border:1px solid var(--ink);padding:16px;cursor:pointer;transition:border-color .15s,background-color .15s}
+.ls button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.ls button:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.ls .d{color:var(--accent);font-size:13px}
+.ls .t{font-size:clamp(17px,1.6vw,21px);font-weight:500;line-height:1.2;letter-spacing:-.01em}
+.ls .m{color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+@media (max-width:480px){.ls{grid-template-columns:repeat(2,1fr);gap:10px}.ls button{padding:12px}.ls .t{font-size:16px}}
+@media (prefers-reduced-motion: reduce){.ls button{transition:none}}
 
 .series h2{font-size:clamp(26px,4vw,44px);font-weight:500;letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
 .series .yr{color:var(--dim);margin:0 0 18px}
@@ -96,6 +100,12 @@ main{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 0;max-width:1400px;margin
 .prompt input{flex:1;min-width:0;background:transparent;border:0;outline:none;caret-color:var(--accent);padding:2px 0}
 .prompt input::placeholder{color:var(--dim)}
 
+dialog.work{border:0;padding:0;margin:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:var(--bg);color:var(--fg);overflow-y:auto}
+dialog.work::backdrop{background:var(--bg)}
+.wbar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px clamp(16px,4vw,48px);background:var(--panel);border-bottom:1px solid var(--line);color:var(--dim);font-size:13px}
+.wbody{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 24px;max-width:1400px;margin:0 auto}
+#seriesWrap .series{display:none}
+#seriesWrap .series.active{display:block}
 dialog.lightbox{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:var(--bg);color:var(--fg)}
 dialog.lightbox::backdrop{background:var(--bg)}
 .lb{display:grid;grid-template-rows:1fr auto;height:100%;padding:16px}
@@ -140,7 +150,6 @@ dialog.lightbox::backdrop{background:var(--bg)}
     <div class="ls" id="ls"></div>
   </section>
 
-  <div id="seriesWrap"></div>
 
   <section class="block" id="contact">
     <h2 class="label">Contact</h2>
@@ -158,6 +167,11 @@ dialog.lightbox::backdrop{background:var(--bg)}
     <div class="prompt"><label class="ps" for="cmd" id="psLabel">visitor@abba:~$</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type help to browse with commands"></div>
   </section>
 </main>
+
+<dialog class="work" id="workview" aria-label="Work">
+  <div class="wbar"><span id="wPath">~/work</span><button class="tbtn" id="wClose" type="button">back to all work (esc)</button></div>
+  <div class="wbody" id="seriesWrap"></div>
+</dialog>
 
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
   <div class="lb">
@@ -190,7 +204,8 @@ let cwd = null, lbList = [], lbI = 0;
 /* listing + sections */
 ALL.forEach(s=>{
   const b=document.createElement("button"); b.type="button";
-  b.innerHTML=`<span class="d">${s.id}/</span><span class="m">${esc(s.year)}  ${count(s)}</span>`;
+  b.setAttribute("aria-label",`${s.title}${s.year?", "+s.year:""}, ${count(s)}`);
+  b.innerHTML=`<span class="d">${s.id}/</span><span class="t">${esc(s.title)}</span><span class="m"><span>${esc(s.year||"")}</span><span>${count(s)}</span></span>`;
   b.onclick=()=>cd(s.id);
   $("ls").appendChild(b);
 
@@ -221,12 +236,15 @@ ALL.forEach(s=>{
 });
 
 /* track where you are for the prompt */
-const setPath = id => { const p = id ? `~/work/${id}` : "~"; $("tbPath").textContent=`abba@portfolio: ${p}`; $("psLabel").textContent=`visitor@abba:${p}$`; };
-let lockUntil=0;
-const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting && Date.now()>lockUntil){ cwd=e.target.id; setPath(cwd); } }),{rootMargin:"-45% 0px -50% 0px"});
-ALL.forEach(s=>io.observe($(s.id)));
+const setPath = id => { const p = id ? `~/work/${id}` : "~"; $("tbPath").textContent=`abba@portfolio: ${p}`; $("psLabel").textContent=`visitor@abba:${p}$`; $("wPath").textContent=`abba@portfolio: ${p}`; };
 const findS = a => { a=(a||"").toLowerCase().replace(/^~?\/?(work\/)?/,"").replace(/\/$/,""); return ALL.find(s=>s.id===a) || ALL.find(s=>s.id.startsWith(a)) || ALL.find(s=>s.id.includes(a)); };
-function cd(id){ const s=findS(id); if(!s) return null; lockUntil=Date.now()+1500; cwd=s.id; setPath(s.id); $(s.id).scrollIntoView(); return s; }
+const wv=$("workview");
+function cd(id){ const s=findS(id); if(!s) return null; cwd=s.id; setPath(s.id);
+  document.querySelectorAll("#seriesWrap .series").forEach(x=>x.classList.toggle("active", x.id===s.id));
+  if(!wv.open) wv.showModal(); wv.scrollTop=0; $("wClose").focus({preventScroll:true}); return s; }
+function closeWork(){ if(wv.open) wv.close(); }
+wv.addEventListener("close",()=>{ cwd=null; setPath(null); document.querySelectorAll("#seriesWrap iframe").forEach(f=>{ f.src=f.src; }); });
+$("wClose").onclick=closeWork;
 
 /* lightbox */
 const lb=$("lightbox");
@@ -250,7 +268,7 @@ const C = {
     if(s && s.photos.length){ out(s.photos.map((p,i)=>`[${i+1}] ${p.caption||p.src.split("/").pop()}`).join("\n")+`\n\n${L("open 1")} to view`); return; }
     out(ALL.map(s=>L("cd "+s.id, s.id+"/")+"  "+esc(s.year||"")+"  "+count(s)).join("\n")); }},
   cd:{u:"<series>",d:"go to a series (cd .. for the top)",f(a){
-    if(!a||a===".."||a==="~"){ lockUntil=Date.now()+1500; cwd=null; setPath(null); scrollTo(0,0); return; }
+    if(!a||a===".."||a==="~"){ closeWork(); return; }
     const s=cd(a); if(!s){ out(`cd: no such series: ${esc(a)}. try ${L("ls")}`,"err"); return; }
     out(`~/work/${s.id}: ${esc(s.title)}${s.year?", "+esc(s.year):""}`+(s.photos.length||s.videos?`. ${L("ls")} to list, ${L("open 1")} to view`:"")); }},
   open:{u:"<n>",d:"view photo n in the current series",f(a){
@@ -261,8 +279,8 @@ const C = {
     const n=parseInt(a,10); if(!n||n<1||n>s.photos.length){ out(`open: pick a number from 1 to ${s.photos.length}`,"err"); return; }
     openLb(s,n-1); }},
   whoami:{d:"who's behind the lens",f(){ out("abba diallo\ncultural strategist, visual storyteller and photographer"); }},
-  about:{d:"read about me",f(){ $("about").scrollIntoView(); }},
-  contact:{d:"get in touch",f(){ out(`<a href="mailto:maryam2diallo@gmail.com">maryam2diallo@gmail.com</a>`); $("contact").scrollIntoView(); }},
+  about:{d:"read about me",f(){ closeWork(); $("about").scrollIntoView(); }},
+  contact:{d:"get in touch",f(){ out(`<a href="mailto:maryam2diallo@gmail.com">maryam2diallo@gmail.com</a>`); closeWork(); $("contact").scrollIntoView(); }},
   clear:{d:"clear this screen",f(){ log.innerHTML=""; }},
 };
 const ALIAS={"?":"help",dir:"ls",cat:"about",view:"open",mail:"contact",cls:"clear"};
