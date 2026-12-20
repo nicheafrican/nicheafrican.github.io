@@ -88,9 +88,10 @@ main{padding:clamp(28px,6vw,72px) clamp(16px,4vw,48px) 0;max-width:1400px;margin
 .openlink{display:inline-block;border:1px solid var(--fg);padding:6px 14px;color:var(--fg);text-decoration:none}
 .openlink:hover{background:var(--fg);color:var(--bg)}
 
-.contact{display:grid;grid-template-columns:minmax(180px,280px) 1fr;gap:clamp(20px,4vw,48px);align-items:end}
-.contact img{border:1px solid var(--line);border-radius:50%;aspect-ratio:1/1;object-fit:cover;width:100%;max-width:280px}
-.contact a.mail{font-size:clamp(20px,3.4vw,40px);font-weight:500;letter-spacing:-.02em;word-break:break-all}
+.contact{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:clamp(20px,4vw,48px);align-items:end}
+.contact img{border:1px solid var(--line);border-radius:50%;aspect-ratio:1/1;object-fit:cover;width:100%;max-width:180px}
+.contact a.mail{display:inline-flex;align-items:center;gap:10px;font-size:clamp(16px,2vw,22px);font-weight:500;letter-spacing:-.01em;word-break:break-all}
+.contact a.mail svg{flex:none;width:1.3em;height:1.3em}
 .term{border-top:1px solid var(--line);padding:18px 0 48px}
 .log{white-space:pre-wrap;word-break:break-word;max-width:96ch}
 .log .in{color:var(--dim)}
@@ -116,7 +117,7 @@ dialog.lightbox::backdrop{background:var(--bg)}
 .lb .nav{display:flex;gap:6px}
 .tbtn{background:none;border:1px solid var(--line);padding:3px 10px;cursor:pointer}
 .tbtn:hover{border-color:var(--fg)}
-@media (max-width:720px){.about,.contact{grid-template-columns:1fr}.about img,.contact img{max-width:260px}.titlebar nav{gap:10px}}
+@media (max-width:720px){.about,.contact{grid-template-columns:1fr}.about img{max-width:260px}.contact img{max-width:150px}.titlebar nav{gap:10px}}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.name::after{animation:none}}
 </style>
 </head>
@@ -157,7 +158,7 @@ dialog.lightbox::backdrop{background:var(--bg)}
       <img src="images/portrait-contact.jpg?v=2" alt="Abba Diallo smiling, wearing gold ankh earrings" width="1200" height="798">
       <div>
         <p class="cmd">for commissions, collaborations or just to say hello</p>
-        <a class="mail" href="mailto:maryam2diallo@gmail.com">maryam2diallo@gmail.com</a>
+        <a class="mail" href="mailto:maryam2diallo@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>maryam2diallo@gmail.com</a>
       </div>
     </div>
   </section>
